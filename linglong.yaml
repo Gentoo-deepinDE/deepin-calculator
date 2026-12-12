@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2024 - 2026 UnionTech Software Technology Co., Ltd.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+version: '1'
+
+package:
+  id: org.deepin.calculator
+  name: deepin-calculator
+  version: 6.5.42.1
+  kind: app
+  description: |
+    Calculator for UOS
+
+command:
+  - deepin-calculator
+
+base: org.deepin.base/25.2.2
+runtime: org.deepin.runtime.dtk/6.7.0
+
+build: |
+  VERSION=$(head -1 debian/changelog | awk -F'[()]' '{print $2}')
+  cmake -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=${PREFIX} \
+        -DCMAKE_INSTALL_LIBDIR=${PREFIX}/lib/${TRIPLET} \
+        -DVERSION=${VERSION}
+  cmake --build build -j`nproc`
+  cmake --build build --target install >install.log 2>&1
+
+# allow apt download in build and do apt update
+buildext:
+  apt:
+    build_depends:
+      - cmake
+      - g++
